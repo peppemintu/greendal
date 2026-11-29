@@ -107,6 +107,9 @@ h3 {
 }
 
 .shell {
+  /* body is a flex column, and auto side margins stop a flex child from
+     stretching — without this a page with no wide content shrinks to fit. */
+  width: 100%;
   max-width: 1000px;
   margin: 0 auto;
   padding-inline: var(--gutter);
