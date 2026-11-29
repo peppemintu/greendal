@@ -39,6 +39,10 @@ export default async function HomePage() {
               ))}
             </div>
           )}
+
+          <Link href="/recipes" className={styles.more}>
+            the whole cupboard →
+          </Link>
         </section>
       </main>
 
