@@ -1,7 +1,10 @@
 /**
  * Applies migrations, then fills the tables with the content from the design
- * mockup, so a fresh clone has something to look at. Safe to re-run: it
- * clears first.
+ * mockup, so a fresh clone has something to look at.
+ *
+ * Only ever fills an empty database. If there are already posts, recipes or
+ * settings it stops without touching anything — it never deletes. To start
+ * over with sample content, move the database file away yourself first.
  *
  *   node scripts/seed.mjs
  *
@@ -32,9 +35,17 @@ db.pragma('journal_mode = WAL');
 
 migrate(drizzle(db), { migrationsFolder: path.join(import.meta.dirname, '..', 'drizzle') });
 
-const RESET = process.argv.includes('--reset') || true;
-if (RESET) {
-  db.exec('DELETE FROM posts; DELETE FROM recipes; DELETE FROM settings;');
+const existing = ['posts', 'recipes', 'settings']
+  .map((table) => [table, db.prepare(`SELECT COUNT(*) c FROM ${table}`).get().c])
+  .filter(([, count]) => count > 0);
+if (existing.length > 0) {
+  console.error(
+    `Refusing to seed: ${file} already has content (` +
+      existing.map(([table, count]) => `${count} ${table}`).join(', ') +
+      ').\nNothing was changed. The seed script only fills an empty database.',
+  );
+  db.close();
+  process.exit(1);
 }
 
 const now = Math.floor(Date.now() / 1000);
