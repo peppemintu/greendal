@@ -38,6 +38,90 @@
   box-shadow: 0 6px 24px rgba(13, 49, 32, 0.22);
 }
 
+/* Sparkles: long thin stars and dots that spring out around the card on
+   hover. Each one sets its own size, spot and delay; the shared rule does
+   the pop. Phones have no hover, so there they simply stay out. */
+.sparkles svg {
+  position: absolute;
+  fill: var(--mint);
+  filter: drop-shadow(0 1px 3px rgba(13, 49, 32, 0.35));
+  pointer-events: none;
+  transform: scale(0) rotate(-25deg);
+  transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.feature:hover .sparkles svg {
+  transform: scale(1) rotate(0deg);
+}
+
+.sparkBurst {
+  width: 50px;
+  top: -62px;
+  right: -30px;
+}
+
+.sparkTallA {
+  width: 30px;
+  top: -58px;
+  left: 28px;
+  transition-delay: 80ms;
+}
+
+.sparkTallB {
+  width: 20px;
+  top: 34%;
+  right: -44px;
+  transition-delay: 150ms;
+}
+
+.sparkTallC {
+  width: 15px;
+  top: -92px;
+  right: 44px;
+  transition-delay: 220ms;
+}
+
+.sparkDotA {
+  width: 7px;
+  top: -24px;
+  right: 40px;
+  transition-delay: 120ms;
+}
+
+.sparkDotB {
+  width: 5px;
+  top: -74px;
+  left: 76px;
+  transition-delay: 200ms;
+}
+
+.sparkDotC {
+  width: 6px;
+  top: 74%;
+  right: -66px;
+  transition-delay: 260ms;
+}
+
+.feature:hover .sparkBurst {
+  animation: twinkle 1300ms ease-in-out 450ms infinite;
+}
+
+.feature:hover .sparkTallB {
+  animation: twinkle 1600ms ease-in-out 700ms infinite;
+}
+
+@keyframes twinkle {
+  50% {
+    transform: scale(0.78);
+  }
+}
+
+@media (hover: none) {
+  .feature .sparkles svg {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
 .featureTitle {
   font-size: 28px;
   font-weight: 400;
@@ -96,10 +180,30 @@
   .featureTitle {
     font-size: 24px;
   }
+
+  .sparkBurst {
+    width: 40px;
+    top: -54px;
+    right: 14px;
+  }
+
+  .sparkDotA {
+    right: 68px;
+  }
+
+  .sparkTallB,
+  .sparkDotC {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .featurePhoto {
+  .featurePhoto,
+  .sparkles svg {
     transition: none;
+  }
+
+  .feature:hover .sparkles svg {
+    animation: none;
   }
 }
