@@ -113,6 +113,110 @@
   flex-wrap: wrap;
 }
 
+.ingredientCols,
+.ingredientRow {
+  display: grid;
+  grid-template-columns: 104px 84px minmax(0, 1.2fr) minmax(0, 1fr) 86px;
+  gap: 8px;
+}
+
+.ingredientCols {
+  margin-bottom: 2px;
+}
+
+.ingredientCols .label {
+  margin-bottom: 0;
+}
+
+.ingredientRow {
+  align-items: start;
+  padding: 8px 0 10px;
+  border-bottom: 1px dashed var(--rule-dashed);
+}
+
+.ingredientTools {
+  display: flex;
+  gap: 4px;
+}
+
+.ingredientTools button {
+  width: 26px;
+  height: 38px;
+  padding: 0;
+  font-family: var(--serif);
+  font-size: 14px;
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  color: var(--ink-quiet);
+  cursor: pointer;
+}
+
+.ingredientTools button:hover {
+  background: var(--paper-deep);
+}
+
+.ingredientTools button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.ingredientOpts {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--ink-quiet);
+}
+
+.ingredientOpts label {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.ingredientOpts input {
+  margin: 0;
+  accent-color: var(--rust);
+}
+
+.ingredientOptOff {
+  opacity: 0.45;
+}
+
+.ingredientReads {
+  margin-left: auto;
+  font-style: italic;
+}
+
+.ingredientReads b {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--evergreen);
+}
+
+@media (max-width: 640px) {
+  .ingredientCols {
+    display: none;
+  }
+
+  .ingredientRow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .ingredientWide {
+    grid-column: 1 / -1;
+  }
+
+  .ingredientReads {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+}
+
 .sticky {
   position: sticky;
   bottom: 0;

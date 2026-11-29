@@ -4,6 +4,7 @@ import { useState } from 'react';
 import * as ToggleGroup from '@radix-ui/react-toggle-group';
 import type { Ingredient, Step } from '@/lib/schema';
 import { duration, prettyNumber } from '@/lib/format';
+import { formatAmount } from '@/lib/ingredients';
 import styles from './RecipeDetail.module.css';
 
 export type RecipeView = {
@@ -26,9 +27,9 @@ export function RecipeDetail({ recipe }: { recipe: RecipeView }) {
   const [servings, setServings] = useState(recipe.baseServings);
   const factor = servings / recipe.baseServings;
 
-  // Half, the base amount, and two multiples of it, so a loaf recipe
-  // written for 1 gets 1/2/1/2/3 rather than a nonsensical 2/4/6.
-  const options = [0.5, 1, 2, 3].map((m) => recipe.baseServings * m);
+  // Half, as written, and double — so a loaf recipe written for 1 gets
+  // ½ / 1 / 2. Three pills is also what fits beside the panel title.
+  const options = [0.5, 1, 2].map((m) => recipe.baseServings * m);
 
   // Filtered, not just non-empty arrays — the admin form always seeds one
   // blank row, so an untouched ingredient/step list is length 1, not 0.
@@ -108,16 +109,23 @@ export function RecipeDetail({ recipe }: { recipe: RecipeView }) {
             </div>
 
             <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-              {ingredients.map((ing, i) => (
-                <li key={i} className={styles.ingredient}>
-                  <span className={styles.amount}>
-                    {ing.qty === null
-                      ? ''
-                      : `${ing.approx ? '~' : ''}${prettyNumber(ing.fixed ? ing.qty : ing.qty * factor)}${ing.unit}`}
-                  </span>
-                  <span className={styles.ingredientName}>{ing.name}</span>
-                </li>
-              ))}
+              {ingredients.map((ing, i) => {
+                const amount = formatAmount(ing, factor);
+                const note = ing.note?.trim();
+                return (
+                  <li key={i} className={styles.ingredient}>
+                    <span className={styles.ingredientName}>
+                      {ing.name}
+                      {note && <span className={styles.ingredientNote}>{note}</span>}
+                    </span>
+                    {amount.text && (
+                      <span className={amount.words ? styles.amountWords : styles.amount}>
+                        {amount.text}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
 
             {pullNote && <div className={`hand ${styles.pullNote}`}>{pullNote}</div>}

@@ -21,7 +21,7 @@ are no markdown files to commit.
 ```bash
 npm install
 cp .env.example .env.local          # then edit it — see below
-node scripts/seed.mjs               # optional: fills the DB with sample content
+node scripts/seed.mjs               # optional: sample content (empty DB only)
 node scripts/create-admin.mjs       # creates your admin account from ADMIN_EMAIL/ADMIN_PASSWORD
 npm run dev                         # http://localhost:3000
 ```
@@ -48,7 +48,7 @@ back to wherever you came from, depending on the account.
 cp .env.example .env             # then edit it — same values as above
 docker compose up -d --build
 docker compose exec app node scripts/create-admin.mjs   # creates your admin account
-docker compose exec app node scripts/seed.mjs           # optional: sample content too
+docker compose exec app node scripts/seed.mjs           # optional: sample content (empty DB only)
 ```
 
 The app listens on `127.0.0.1:3000` on the host (not exposed to the LAN/internet

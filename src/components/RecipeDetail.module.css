@@ -107,24 +107,46 @@
 
 .ingredient {
   display: flex;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 14px;
   align-items: baseline;
   padding: 8px 0;
   border-bottom: 1px dashed var(--rule-dashed);
 }
 
-.amount {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--evergreen);
-  min-width: 56px;
-  font-variant-numeric: tabular-nums;
-}
-
 .ingredientName {
+  min-width: 0;
   font-size: 16px;
   line-height: 1.35;
   color: var(--ink-soft);
+}
+
+.ingredientNote {
+  display: block;
+  font-size: 13.5px;
+  font-style: italic;
+  color: var(--ink-quiet);
+}
+
+/* Amounts sit on the right so every row lines up, whether it has a number,
+   words ("to taste"), or nothing at all. */
+.amount {
+  flex: 0 0 auto;
+  max-width: 48%;
+  text-align: right;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--evergreen);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.amountWords {
+  composes: amount;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--ink-quiet);
+  white-space: normal;
 }
 
 .pullNote {
