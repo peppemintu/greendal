@@ -76,7 +76,7 @@ const leeks = insertRecipe.run({
     { qty: 200, unit: 'ml', name: 'chicken or veg stock' },
     { qty: 3, unit: '', name: 'sprigs of thyme' },
     { qty: 0.5, unit: '', name: 'lemon' },
-    { qty: null, unit: '', name: 'flaky salt, to taste' },
+    { qty: null, unit: '', name: 'flaky salt', text: 'to taste' },
   ]),
   steps: JSON.stringify([
     {
@@ -117,7 +117,7 @@ insertRecipe.run({
     { qty: 2, unit: 'tbsp', name: 'light soy' },
     { qty: 1, unit: 'tbsp', name: 'black vinegar' },
     { qty: 1, unit: '', name: 'cucumber, shredded' },
-    { qty: null, unit: '', name: 'chilli oil, as much as you dare' },
+    { qty: null, unit: '', name: 'chilli oil', text: 'as much as you dare' },
   ]),
   steps: JSON.stringify([
     { lead: 'Boil, then shock.', text: 'Cook the noodles, then run them under cold water until they squeak. This is the whole trick.' },

@@ -236,11 +236,15 @@ export type CommentRow = typeof comments.$inferSelect;
 export type SubscriberRow = typeof subscribers.$inferSelect;
 
 export type Ingredient = {
-  /** null means "no number" — e.g. "flaky salt, to taste". */
+  /** null means "no number" — see `text` for amounts written in words. */
   qty: number | null;
-  /** "g", "ml", "" for countable things like leeks. */
+  /** "g", "ml", "cup", "" for countable things like leeks. */
   unit: string;
   name: string;
+  /** An amount in words, used when qty is null: "to taste", "for dusting". Never scales. */
+  text?: string;
+  /** Shown quietly under the name: "cold", "30% fat". */
+  note?: string;
   /** Quantities that shouldn't multiply with servings (a pinch of salt). */
   fixed?: boolean;
   /** Shows as "~2 cups" instead of "2 cups" — an estimate, not exact. */

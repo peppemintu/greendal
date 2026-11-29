@@ -3,6 +3,7 @@
 import { useActionState, useState } from 'react';
 import { saveRecipe, archiveRecipe } from '@/app/admin/actions';
 import { slugify } from '@/lib/format';
+import { amountToInput, formatAmount, parseAmount } from '@/lib/ingredients';
 import type { Ingredient, Step } from '@/lib/schema';
 import styles from '@/app/admin/admin.module.css';
 
@@ -26,7 +27,46 @@ export type RecipeDraft = {
   publishedAtLocal: string;
 };
 
-const EMPTY_INGREDIENT: Ingredient = { qty: null, unit: '', name: '', fixed: false, approx: false };
+/**
+ * An ingredient as the form holds it: the amount is the raw text the author
+ * typed ("250", "1/2", "to taste") and only becomes qty/text on the way out.
+ */
+type IngredientRow = {
+  key: number;
+  amount: string;
+  unit: string;
+  name: string;
+  note: string;
+  fixed: boolean;
+  approx: boolean;
+};
+
+let nextRowKey = 0;
+
+function toRow(ing?: Ingredient): IngredientRow {
+  return {
+    key: nextRowKey++,
+    amount: ing ? amountToInput(ing) : '',
+    unit: ing?.unit ?? '',
+    name: ing?.name ?? '',
+    note: ing?.note ?? '',
+    fixed: Boolean(ing?.fixed),
+    approx: Boolean(ing?.approx),
+  };
+}
+
+function toIngredient(row: IngredientRow): Ingredient {
+  const amount = parseAmount(row.amount);
+  const base = { name: row.name.trim(), ...(row.note.trim() ? { note: row.note.trim() } : {}) };
+  if (amount.kind === 'qty') {
+    return { qty: amount.qty, unit: row.unit.trim(), ...base, fixed: row.fixed, approx: row.approx };
+  }
+  // Words and blanks carry no unit and never scale.
+  return { qty: null, unit: '', ...base, ...(amount.kind === 'words' ? { text: amount.text } : {}) };
+}
+
+const UNIT_SUGGESTIONS = ['g', 'kg', 'ml', 'l', 'tsp', 'tbsp', 'cup', 'pinch', 'clove', 'slice', 'can', 'bunch'];
+
 const EMPTY_STEP: Step = { lead: '', text: '' };
 
 export function RecipeForm({ draft }: { draft: RecipeDraft }) {
@@ -37,8 +77,8 @@ export function RecipeForm({ draft }: { draft: RecipeDraft }) {
   const [hero, setHero] = useState(draft.heroImage);
   const [uploadError, setUploadError] = useState('');
   const [uploadOriginal, setUploadOriginal] = useState(false);
-  const [ingredients, setIngredients] = useState<Ingredient[]>(
-    draft.ingredients.length ? draft.ingredients : [EMPTY_INGREDIENT],
+  const [ingredients, setIngredients] = useState<IngredientRow[]>(() =>
+    draft.ingredients.length ? draft.ingredients.map(toRow) : [toRow()],
   );
   const [steps, setSteps] = useState<Step[]>(draft.steps.length ? draft.steps : [EMPTY_STEP]);
 
@@ -58,8 +98,16 @@ export function RecipeForm({ draft }: { draft: RecipeDraft }) {
     setHero(data.url);
   }
 
-  function patchIngredient(index: number, patch: Partial<Ingredient>) {
+  function patchIngredient(index: number, patch: Partial<IngredientRow>) {
     setIngredients((rows) => rows.map((row, i) => (i === index ? { ...row, ...patch } : row)));
+  }
+
+  function moveIngredient(index: number, by: -1 | 1) {
+    setIngredients((rows) => {
+      const next = [...rows];
+      [next[index], next[index + by]] = [next[index + by], next[index]];
+      return next;
+    });
   }
 
   function patchStep(index: number, patch: Partial<Step>) {
@@ -74,7 +122,7 @@ export function RecipeForm({ draft }: { draft: RecipeDraft }) {
 
       {state?.error && <div className={styles.error}>{state.error}</div>}
       {draft.id && <input type="hidden" name="id" value={draft.id} />}
-      <input type="hidden" name="ingredients" value={JSON.stringify(ingredients)} />
+      <input type="hidden" name="ingredients" value={JSON.stringify(ingredients.map(toIngredient))} />
       <input type="hidden" name="steps" value={JSON.stringify(steps)} />
       <input type="hidden" name="heroImage" value={hero} />
 
@@ -172,71 +220,120 @@ export function RecipeForm({ draft }: { draft: RecipeDraft }) {
 
       <div className={styles.field}>
         <span className={styles.label}>ingredients</span>
-        {ingredients.map((ing, i) => (
-          <div key={i} className={styles.repeatRow}>
-            <input
-              className={styles.input}
-              style={{ flex: '0 0 76px' }}
-              placeholder="qty"
-              inputMode="decimal"
-              value={ing.qty ?? ''}
-              onChange={(e) =>
-                patchIngredient(i, { qty: e.target.value === '' ? null : Number(e.target.value) })
-              }
-            />
-            <input
-              className={styles.input}
-              style={{ flex: '0 0 66px' }}
-              placeholder="unit"
-              value={ing.unit}
-              onChange={(e) => patchIngredient(i, { unit: e.target.value })}
-            />
-            <input
-              className={styles.input}
-              style={{ flex: '1 1 150px', minWidth: 0 }}
-              placeholder="leeks, trimmed"
-              value={ing.name}
-              onChange={(e) => patchIngredient(i, { name: e.target.value })}
-            />
-            <label
-              style={{ flex: '0 0 auto', fontSize: 12.5, color: 'var(--ink-quiet)', display: 'flex', gap: 4, alignItems: 'center', paddingTop: 10 }}
-              title="Keep this amount the same when the recipe is scaled"
-            >
+        <div className={styles.ingredientCols} aria-hidden="true">
+          <span className={styles.label}>amount</span>
+          <span className={styles.label}>unit</span>
+          <span className={styles.label}>ingredient</span>
+          <span className={styles.label}>note</span>
+        </div>
+        {ingredients.map((row, i) => {
+          const kind = parseAmount(row.amount).kind;
+          const scalable = kind === 'qty';
+          return (
+            <div key={row.key} className={styles.ingredientRow}>
               <input
-                type="checkbox"
-                checked={Boolean(ing.fixed)}
-                onChange={(e) => patchIngredient(i, { fixed: e.target.checked })}
+                className={styles.input}
+                aria-label="Amount"
+                placeholder="1/2, to taste"
+                value={row.amount}
+                onChange={(e) => patchIngredient(i, { amount: e.target.value })}
               />
-              fixed
-            </label>
-            <label
-              style={{ flex: '0 0 auto', fontSize: 12.5, color: 'var(--ink-quiet)', display: 'flex', gap: 4, alignItems: 'center', paddingTop: 10 }}
-              title="Shows as ~2 cups instead of 2 cups"
-            >
               <input
-                type="checkbox"
-                checked={Boolean(ing.approx)}
-                onChange={(e) => patchIngredient(i, { approx: e.target.checked })}
+                className={styles.input}
+                aria-label="Unit"
+                placeholder="cup"
+                list="ingredient-units"
+                value={row.unit}
+                onChange={(e) => patchIngredient(i, { unit: e.target.value })}
               />
-              ~
-            </label>
-            <button
-              type="button"
-              className={styles.buttonSmall}
-              onClick={() => setIngredients((rows) => rows.filter((_, j) => j !== i))}
-            >
-              ×
-            </button>
-          </div>
-        ))}
+              <input
+                className={`${styles.input} ${styles.ingredientWide}`}
+                aria-label="Ingredient"
+                placeholder="ingredient"
+                value={row.name}
+                onChange={(e) => patchIngredient(i, { name: e.target.value })}
+              />
+              <input
+                className={`${styles.input} ${styles.ingredientWide}`}
+                aria-label="Note"
+                placeholder="cold, chopped…"
+                value={row.note}
+                onChange={(e) => patchIngredient(i, { note: e.target.value })}
+              />
+              <div className={`${styles.ingredientTools} ${styles.ingredientWide}`}>
+                <button type="button" aria-label="Move up" disabled={i === 0} onClick={() => moveIngredient(i, -1)}>
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  aria-label="Move down"
+                  disabled={i === ingredients.length - 1}
+                  onClick={() => moveIngredient(i, 1)}
+                >
+                  ↓
+                </button>
+                <button
+                  type="button"
+                  aria-label="Remove ingredient"
+                  onClick={() => setIngredients((rows) => rows.filter((_, j) => j !== i))}
+                >
+                  ×
+                </button>
+              </div>
+              <div className={styles.ingredientOpts}>
+                <label className={scalable ? undefined : styles.ingredientOptOff} title="Shows as ~2 cups instead of 2 cups">
+                  <input
+                    type="checkbox"
+                    disabled={!scalable}
+                    checked={row.approx}
+                    onChange={(e) => patchIngredient(i, { approx: e.target.checked })}
+                  />
+                  roughly (~)
+                </label>
+                <label
+                  className={scalable ? undefined : styles.ingredientOptOff}
+                  title="Keep this amount the same when the recipe is scaled"
+                >
+                  <input
+                    type="checkbox"
+                    disabled={!scalable}
+                    checked={row.fixed}
+                    onChange={(e) => patchIngredient(i, { fixed: e.target.checked })}
+                  />
+                  don&rsquo;t scale
+                </label>
+                <span className={styles.ingredientReads}>
+                  {kind === 'qty' ? (
+                    <>
+                      reads as <b>{formatAmount(toIngredient(row)).text}</b>
+                    </>
+                  ) : kind === 'words' ? (
+                    'words, shown as written'
+                  ) : (
+                    'no amount'
+                  )}
+                </span>
+              </div>
+            </div>
+          );
+        })}
+        <datalist id="ingredient-units">
+          {UNIT_SUGGESTIONS.map((unit) => (
+            <option key={unit} value={unit} />
+          ))}
+        </datalist>
         <button
           type="button"
           className={styles.buttonSmall}
-          onClick={() => setIngredients((rows) => [...rows, { ...EMPTY_INGREDIENT }])}
+          style={{ marginTop: 12 }}
+          onClick={() => setIngredients((rows) => [...rows, toRow()])}
         >
           Add ingredient
         </button>
-        <p className={styles.hint}>Leave the quantity empty for things like &ldquo;flaky salt, to taste&rdquo;.</p>
+        <p className={styles.hint}>
+          The amount takes a number (250, 0.5), a fraction (1/2, 1 1/2) or plain words (to taste, a pinch, for
+          dusting). Leave it empty and the ingredient shows by name only.
+        </p>
       </div>
 
       <label className={styles.field}>
