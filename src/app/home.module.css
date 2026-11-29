@@ -1,42 +1,69 @@
-.recipes {
+.latest {
   padding-top: 38px;
 }
 
-.recipeGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 30px 24px;
-}
-
-.card {
-  text-decoration: none;
-  display: block;
-}
-
-.thumb {
-  width: 100%;
-  height: 160px;
-  object-fit: cover;
+/* The newest recipe: its photo fills the frame, with the name and intro in
+   a small paper card sitting on top of it. The whole thing is one link. */
+.feature {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 460px;
+  padding: 26px;
   border-radius: var(--radius);
+  overflow: hidden;
   background: var(--paper-deep);
+  text-decoration: none;
 }
 
-.cardTitle {
-  font-size: 19px;
-  font-weight: 500;
-  line-height: 1.3;
-  margin-top: 9px;
+.featurePhoto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 500ms ease;
+}
+
+.feature:hover .featurePhoto {
+  transform: scale(1.02);
+}
+
+.featureBox {
+  position: relative;
+  max-width: 380px;
+  padding: 20px 24px 20px;
+  background: var(--paper);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 24px rgba(13, 49, 32, 0.22);
+}
+
+.featureTitle {
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.18;
   color: var(--ink);
+  text-wrap: balance;
 }
 
-.card:hover .cardTitle {
+.feature:hover .featureTitle {
   color: var(--rust);
 }
 
-.cardMeta {
+.featureIntro {
+  margin: 8px 0 0;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--ink-quiet);
+}
+
+.featureMeta {
+  margin-top: 12px;
   font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--moss);
-  margin-top: 3px;
 }
 
 .more {
@@ -61,7 +88,27 @@
 }
 
 @media (max-width: 860px) {
-  .recipes {
+  .latest {
     padding-top: 24px;
+  }
+
+  .feature {
+    min-height: 400px;
+    padding: 14px;
+  }
+
+  .featureBox {
+    max-width: none;
+    padding: 16px 18px;
+  }
+
+  .featureTitle {
+    font-size: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .featurePhoto {
+    transition: none;
   }
 }
