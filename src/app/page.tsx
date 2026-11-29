@@ -3,7 +3,6 @@ import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { NewsletterSubscribeBox } from '@/components/NewsletterSubscribeBox';
 import { listRecipes, getSettings } from '@/lib/queries';
-import { duration } from '@/lib/format';
 import styles from './home.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -33,9 +32,6 @@ export default async function HomePage() {
               <div className={styles.featureBox}>
                 <h2 className={styles.featureTitle}>{latest.title}</h2>
                 {latest.intro && <p className={styles.featureIntro}>{latest.intro}</p>}
-                <div className={styles.featureMeta}>
-                  {duration(latest.totalMinutes)} · serves {latest.baseServings}
-                </div>
               </div>
             </Link>
           )}
